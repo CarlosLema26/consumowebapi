@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/plantilla :: head(titulo='Usuarios')}"></head>
+
+<body id="page-top">
+    <div id="wrapper">
+
+        <ul th:replace="~{fragments/plantilla :: sidebar}"></ul>
+
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
+
+                <nav th:replace="~{fragments/plantilla :: topbar}"></nav>
+
+                <div class="container-fluid">
+                    <h1 class="h3 mb-4 text-gray-800">Usuarios</h1>
+
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-primary">Listado de usuarios</h6>
+                            <a th:href="@{/usuario/nuevo}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus"></i> Nuevo usuario
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Nombres</th>
+                                            <th>Apellidos</th>
+                                            <th>Usuario</th>
+                                            <th>Correo</th>
+                                            <th>Rol</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="usuario : ${usuarios}">
+                                            <td th:text="${usuario.idUsuario}"></td>
+                                            <td th:text="${usuario.nombres}"></td>
+                                            <td th:text="${usuario.apellidos}"></td>
+                                            <td th:text="${usuario.nombreUsuario}"></td>
+                                            <td th:text="${usuario.correo}"></td>
+                                            <td th:text="${usuario.fkRolEntity != null ? usuario.fkRolEntity.nombreRol : ''}"></td>
+                                            <td th:text="${usuario.estado}"></td>
+                                            <td>
+                                                <a th:href="@{/usuario/editar/{id}(id=${usuario.idUsuario})}"
+                                                    class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a th:href="@{/usuario/eliminar/{id}(id=${usuario.idUsuario})}"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('¿Eliminar este usuario?');">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <footer th:replace="~{fragments/plantilla :: footer}"></footer>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/plantilla :: scripts}"></div>
+</body>
+
+</html>

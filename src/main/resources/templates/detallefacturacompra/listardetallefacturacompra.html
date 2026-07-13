@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/plantilla :: head(titulo='Detalle Factura Compra')}"></head>
+
+<body id="page-top">
+    <div id="wrapper">
+
+        <ul th:replace="~{fragments/plantilla :: sidebar}"></ul>
+
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
+
+                <nav th:replace="~{fragments/plantilla :: topbar}"></nav>
+
+                <div class="container-fluid">
+                    <h1 class="h3 mb-4 text-gray-800">Detalle de Facturas de Compra</h1>
+
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-primary">Listado de detalles</h6>
+                            <a th:href="@{/detallefacturacompra/nuevo}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus"></i> Nuevo detalle
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Factura</th>
+                                            <th>Producto</th>
+                                            <th>Cantidad</th>
+                                            <th>Precio unitario</th>
+                                            <th>Subtotal</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="detalle : ${detalles}">
+                                            <td th:text="${detalle.idDetalleFacturaCompra}"></td>
+                                            <td th:text="${detalle.fkFacturaCompraEntity != null ? detalle.fkFacturaCompraEntity.numeroFactura : ''}"></td>
+                                            <td th:text="${detalle.fkProductoEntity != null ? detalle.fkProductoEntity.nombreProducto : ''}"></td>
+                                            <td th:text="${detalle.cantidad}"></td>
+                                            <td th:text="${detalle.precioUnitario}"></td>
+                                            <td th:text="${detalle.subtotal}"></td>
+                                            <td>
+                                                <a th:href="@{/detallefacturacompra/editar/{id}(id=${detalle.idDetalleFacturaCompra})}"
+                                                    class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a th:href="@{/detallefacturacompra/eliminar/{id}(id=${detalle.idDetalleFacturaCompra})}"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('¿Eliminar este detalle?');">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <footer th:replace="~{fragments/plantilla :: footer}"></footer>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/plantilla :: scripts}"></div>
+</body>
+
+</html>

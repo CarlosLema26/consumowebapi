@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/plantilla :: head(titulo='Productos')}"></head>
+
+<body id="page-top">
+    <div id="wrapper">
+
+        <ul th:replace="~{fragments/plantilla :: sidebar}"></ul>
+
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
+
+                <nav th:replace="~{fragments/plantilla :: topbar}"></nav>
+
+                <div class="container-fluid">
+                    <h1 class="h3 mb-4 text-gray-800">Productos</h1>
+
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-primary">Listado de productos</h6>
+                            <a th:href="@{/producto/nuevo}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus"></i> Nuevo producto
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Codigo</th>
+                                            <th>Nombre</th>
+                                            <th>Categoria</th>
+                                            <th>Precio compra</th>
+                                            <th>Precio venta</th>
+                                            <th>Stock</th>
+                                            <th>Estado</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="producto : ${productos}">
+                                            <td th:text="${producto.idProducto}"></td>
+                                            <td th:text="${producto.codigoProducto}"></td>
+                                            <td th:text="${producto.nombreProducto}"></td>
+                                            <td th:text="${producto.fkCategoriaEntity != null ? producto.fkCategoriaEntity.nombreCategoria : ''}"></td>
+                                            <td th:text="${producto.precioCompra}"></td>
+                                            <td th:text="${producto.precioVenta}"></td>
+                                            <td th:text="${producto.stockActual}"></td>
+                                            <td th:text="${producto.estado}"></td>
+                                            <td>
+                                                <a th:href="@{/producto/editar/{id}(id=${producto.idProducto})}"
+                                                    class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a th:href="@{/producto/eliminar/{id}(id=${producto.idProducto})}"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('¿Eliminar este producto?');">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <footer th:replace="~{fragments/plantilla :: footer}"></footer>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/plantilla :: scripts}"></div>
+</body>
+
+</html>

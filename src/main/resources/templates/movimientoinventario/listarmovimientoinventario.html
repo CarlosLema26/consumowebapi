@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/plantilla :: head(titulo='Movimientos de Inventario')}"></head>
+
+<body id="page-top">
+    <div id="wrapper">
+
+        <ul th:replace="~{fragments/plantilla :: sidebar}"></ul>
+
+        <div id="content-wrapper" class="d-flex flex-column">
+            <div id="content">
+
+                <nav th:replace="~{fragments/plantilla :: topbar}"></nav>
+
+                <div class="container-fluid">
+                    <h1 class="h3 mb-4 text-gray-800">Movimientos de Inventario</h1>
+
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-primary">Listado de movimientos</h6>
+                            <a th:href="@{/movimientoinventario/nuevo}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus"></i> Nuevo movimiento
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Producto</th>
+                                            <th>Usuario</th>
+                                            <th>Tipo</th>
+                                            <th>Cantidad</th>
+                                            <th>Stock anterior</th>
+                                            <th>Stock nuevo</th>
+                                            <th>Fecha</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="movimiento : ${movimientos}">
+                                            <td th:text="${movimiento.idMovimientoInventario}"></td>
+                                            <td th:text="${movimiento.fkProductoEntity != null ? movimiento.fkProductoEntity.nombreProducto : ''}"></td>
+                                            <td th:text="${movimiento.fkUsuarioEntity != null ? movimiento.fkUsuarioEntity.nombreUsuario : ''}"></td>
+                                            <td th:text="${movimiento.tipoMovimiento}"></td>
+                                            <td th:text="${movimiento.cantidad}"></td>
+                                            <td th:text="${movimiento.stockAnterior}"></td>
+                                            <td th:text="${movimiento.stockNuevo}"></td>
+                                            <td th:text="${movimiento.fechaMovimiento}"></td>
+                                            <td>
+                                                <a th:href="@{/movimientoinventario/editar/{id}(id=${movimiento.idMovimientoInventario})}"
+                                                    class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a th:href="@{/movimientoinventario/eliminar/{id}(id=${movimiento.idMovimientoInventario})}"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="return confirm('¿Eliminar este movimiento?');">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <footer th:replace="~{fragments/plantilla :: footer}"></footer>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/plantilla :: scripts}"></div>
+</body>
+
+</html>
