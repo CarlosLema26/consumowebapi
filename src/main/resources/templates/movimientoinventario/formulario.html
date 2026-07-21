@@ -1,93 +1,80 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Plantilla/plantillaui}">
 
-<head th:replace="~{fragments/plantilla :: head(titulo='Movimiento de Inventario')}"></head>
+<head>
+    <title>Movimiento de Inventario</title>
+</head>
 
-<body id="page-top">
-    <div id="wrapper">
+<body>
+    <div layout:fragment="contenido">
+        <h1 class="h3 mb-4 text-gray-800"
+            th:text="${idMovimientoInventario == null} ? 'Nuevo movimiento' : 'Editar movimiento'"></h1>
 
-        <ul th:replace="~{fragments/plantilla :: sidebar}"></ul>
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <form th:action="@{/movimientoinventario/guardar}" th:object="${movimiento}" method="post">
+                    <input type="hidden" name="idMovimientoInventario" th:value="${idMovimientoInventario}">
 
-        <div id="content-wrapper" class="d-flex flex-column">
-            <div id="content">
-
-                <nav th:replace="~{fragments/plantilla :: topbar}"></nav>
-
-                <div class="container-fluid">
-                    <h1 class="h3 mb-4 text-gray-800"
-                        th:text="${movimiento.idMovimientoInventario == null} ? 'Nuevo movimiento' : 'Editar movimiento'"></h1>
-
-                    <div class="card shadow mb-4">
-                        <div class="card-body">
-                            <form th:action="@{/movimientoinventario/guardar}" th:object="${movimiento}" method="post">
-                                <input type="hidden" th:field="*{idMovimientoInventario}">
-
-                                <div class="form-row">
-                                    <div class="form-group col-md-6">
-                                        <label>Producto</label>
-                                        <select class="form-control" th:field="*{fkProductoEntity.idProducto}">
-                                            <option value="">-- Seleccione --</option>
-                                            <option th:each="producto : ${productos}" th:value="${producto.idProducto}"
-                                                th:text="${producto.nombreProducto}"></option>
-                                        </select>
-                                    </div>
-                                    <div class="form-group col-md-6">
-                                        <label>Usuario</label>
-                                        <select class="form-control" th:field="*{fkUsuarioEntity.idUsuario}">
-                                            <option value="">-- Seleccione --</option>
-                                            <option th:each="usuario : ${usuarios}" th:value="${usuario.idUsuario}"
-                                                th:text="${usuario.nombreUsuario}"></option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Tipo de movimiento</label>
-                                    <select class="form-control" th:field="*{tipoMovimiento}">
-                                        <option value="ENTRADA">ENTRADA</option>
-                                        <option value="SALIDA">SALIDA</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-row">
-                                    <div class="form-group col-md-4">
-                                        <label>Cantidad</label>
-                                        <input type="number" class="form-control" th:field="*{cantidad}">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label>Stock anterior</label>
-                                        <input type="number" class="form-control" th:field="*{stockAnterior}">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label>Stock nuevo</label>
-                                        <input type="number" class="form-control" th:field="*{stockNuevo}">
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Referencia</label>
-                                    <input type="text" class="form-control" th:field="*{referencia}">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Observacion</label>
-                                    <textarea class="form-control" th:field="*{observacion}"></textarea>
-                                </div>
-
-                                <button type="submit" class="btn btn-primary">Guardar</button>
-                                <a th:href="@{/movimientoinventario}" class="btn btn-secondary">Cancelar</a>
-                            </form>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Producto</label>
+                            <select class="form-control" th:field="*{fkProductoEntity.idProducto}">
+                                <option value="">-- Seleccione --</option>
+                                <option th:each="producto : ${productos}" th:value="${producto.idProducto}"
+                                    th:text="${producto.nombreProducto}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Usuario</label>
+                            <select class="form-control" th:field="*{fkUsuarioEntity.idUsuario}">
+                                <option value="">-- Seleccione --</option>
+                                <option th:each="usuario : ${usuarios}" th:value="${usuario.idUsuario}"
+                                    th:text="${usuario.nombreUsuario}"></option>
+                            </select>
                         </div>
                     </div>
-                </div>
 
+                    <div class="form-group">
+                        <label>Tipo de movimiento</label>
+                        <select class="form-control" th:field="*{tipoMovimiento}">
+                            <option value="ENTRADA">ENTRADA</option>
+                            <option value="SALIDA">SALIDA</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label>Cantidad</label>
+                            <input type="number" class="form-control" th:field="*{cantidad}">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Stock anterior</label>
+                            <input type="number" class="form-control" th:field="*{stockAnterior}">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Stock nuevo</label>
+                            <input type="number" class="form-control" th:field="*{stockNuevo}">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Referencia</label>
+                        <input type="text" class="form-control" th:field="*{referencia}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Observacion</label>
+                        <textarea class="form-control" th:field="*{observacion}"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <a th:href="@{/movimientoinventario}" class="btn btn-secondary">Cancelar</a>
+                </form>
             </div>
-
-            <footer th:replace="~{fragments/plantilla :: footer}"></footer>
         </div>
     </div>
-
-    <div th:replace="~{fragments/plantilla :: scripts}"></div>
 </body>
 
 </html>

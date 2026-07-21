@@ -1,5 +1,6 @@
 package com.consumoweb.serprolec.controller;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,74 +8,75 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
-import com.consumoweb.serprolec.dto.DetalleFacturaCompraDto;
-import com.consumoweb.serprolec.dto.FacturaCompraDto;
-import com.consumoweb.serprolec.dto.ProductoDto;
-import com.consumoweb.serprolec.service.DetalleFacturaCompraService;
-import com.consumoweb.serprolec.service.FacturaCompraService;
-import com.consumoweb.serprolec.service.ProductoService;
+import com.consumoweb.serprolec.model.dto.request.DetalleFacturaCompraRequestDto;
+import com.consumoweb.serprolec.model.dto.response.DetalleFacturaCompraResponseDto;
+import com.consumoweb.serprolec.service.IDetalleFacturaCompraService;
+import com.consumoweb.serprolec.service.IFacturaCompraService;
+import com.consumoweb.serprolec.service.IProductoService;
 
 @Controller
 @RequestMapping("/detallefacturacompra")
 public class DetalleFacturaCompraController {
 
-	private final DetalleFacturaCompraService detalleFacturaCompraService;
-	private final ProductoService productoService;
-	private final FacturaCompraService facturaCompraService;
+	@Autowired
+	private IDetalleFacturaCompraService servicioDetalleFacturaCompra;
 
-	public DetalleFacturaCompraController(DetalleFacturaCompraService detalleFacturaCompraService,
-			ProductoService productoService, FacturaCompraService facturaCompraService) {
-		this.detalleFacturaCompraService = detalleFacturaCompraService;
-		this.productoService = productoService;
-		this.facturaCompraService = facturaCompraService;
-	}
+	@Autowired
+	private IProductoService servicioProducto;
+
+	@Autowired
+	private IFacturaCompraService servicioFacturaCompra;
 
 	@GetMapping
-	public String listar(Model model) {
-		model.addAttribute("detalles", detalleFacturaCompraService.listarTodos());
+	public String leerPagina(Model model) {
+		model.addAttribute("detalles", servicioDetalleFacturaCompra.listarDetalleFacturaCompra());
 		return "detallefacturacompra/listardetallefacturacompra";
 	}
 
 	@GetMapping("/nuevo")
 	public String nuevo(Model model) {
-		model.addAttribute("detalle", new DetalleFacturaCompraDto());
+		model.addAttribute("idDetalleFacturaCompra", null);
+		model.addAttribute("detalle", new DetalleFacturaCompraRequestDto());
 		cargarListas(model);
 		return "detallefacturacompra/formulario";
 	}
 
 	@GetMapping("/editar/{id}")
 	public String editar(@PathVariable Long id, Model model) {
-		DetalleFacturaCompraDto detalle = detalleFacturaCompraService.buscarPorId(id);
-		if (detalle.getFkProductoEntity() == null) {
-			detalle.setFkProductoEntity(new ProductoDto());
-		}
-		if (detalle.getFkFacturaCompraEntity() == null) {
-			detalle.setFkFacturaCompraEntity(new FacturaCompraDto());
-		}
+		DetalleFacturaCompraResponseDto detalleBD = servicioDetalleFacturaCompra.buscarDetalleFacturaCompraPorId(id);
+		DetalleFacturaCompraRequestDto detalle = new DetalleFacturaCompraRequestDto();
+		detalle.setFkProductoEntity(detalleBD.getFkProductoEntity());
+		detalle.setFkFacturaCompraEntity(detalleBD.getFkFacturaCompraEntity());
+		detalle.setCantidad(detalleBD.getCantidad());
+		detalle.setPrecioUnitario(detalleBD.getPrecioUnitario());
+		detalle.setSubtotal(detalleBD.getSubtotal());
+		model.addAttribute("idDetalleFacturaCompra", id);
 		model.addAttribute("detalle", detalle);
 		cargarListas(model);
 		return "detallefacturacompra/formulario";
 	}
 
 	@PostMapping("/guardar")
-	public String guardar(@ModelAttribute DetalleFacturaCompraDto detalle) {
-		if (detalle.getIdDetalleFacturaCompra() == null) {
-			detalleFacturaCompraService.guardar(detalle);
+	public String guardar(@RequestParam(required = false) Long idDetalleFacturaCompra,
+			@ModelAttribute DetalleFacturaCompraRequestDto detalle) {
+		if (idDetalleFacturaCompra == null) {
+			servicioDetalleFacturaCompra.guardarDetalleFacturaCompra(detalle);
 		} else {
-			detalleFacturaCompraService.actualizar(detalle.getIdDetalleFacturaCompra(), detalle);
+			servicioDetalleFacturaCompra.actualizarDetalleFacturaCompra(idDetalleFacturaCompra, detalle);
 		}
 		return "redirect:/detallefacturacompra";
 	}
 
 	@GetMapping("/eliminar/{id}")
 	public String eliminar(@PathVariable Long id) {
-		detalleFacturaCompraService.eliminar(id);
+		servicioDetalleFacturaCompra.eliminarDetalleFacturaCompra(id);
 		return "redirect:/detallefacturacompra";
 	}
 
 	private void cargarListas(Model model) {
-		model.addAttribute("productos", productoService.listarTodos());
-		model.addAttribute("facturasCompra", facturaCompraService.listarTodos());
+		model.addAttribute("productos", servicioProducto.listarProducto());
+		model.addAttribute("facturasCompra", servicioFacturaCompra.listarFacturaCompra());
 	}
 }

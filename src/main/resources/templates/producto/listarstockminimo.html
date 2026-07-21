@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Plantilla/plantillaui}">
+
+<head>
+    <title>Stock Minimo</title>
+</head>
+
+<body>
+    <div layout:fragment="contenido">
+        <h1 class="h3 mb-4 text-gray-800">Productos con stock minimo</h1>
+
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Productos que necesitan reabastecimiento</h6>
+                <a th:href="@{/producto}" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-arrow-left"></i> Volver a productos
+                </a>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(productos)}" class="alert alert-success mb-0">
+                    No hay productos por debajo del stock minimo.
+                </div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(productos)}">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Codigo</th>
+                                <th>Nombre</th>
+                                <th>Categoria</th>
+                                <th>Stock actual</th>
+                                <th>Stock minimo</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="producto : ${productos}">
+                                <td th:text="${producto.idProducto}"></td>
+                                <td th:text="${producto.codigoProducto}"></td>
+                                <td th:text="${producto.nombreProducto}"></td>
+                                <td th:text="${producto.fkCategoriaEntity != null ? producto.fkCategoriaEntity.nombreCategoria : ''}"></td>
+                                <td class="text-danger font-weight-bold" th:text="${producto.stockActual}"></td>
+                                <td th:text="${producto.stockMinimo}"></td>
+                                <td>
+                                    <a th:href="@{/producto/editar/{id}(id=${producto.idProducto})}"
+                                        class="btn btn-warning btn-sm" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

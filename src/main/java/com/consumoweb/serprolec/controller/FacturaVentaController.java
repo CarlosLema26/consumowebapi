@@ -1,5 +1,6 @@
 package com.consumoweb.serprolec.controller;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,74 +8,78 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
-import com.consumoweb.serprolec.dto.ClienteDto;
-import com.consumoweb.serprolec.dto.FacturaVentaDto;
-import com.consumoweb.serprolec.dto.UsuarioDto;
-import com.consumoweb.serprolec.service.ClienteService;
-import com.consumoweb.serprolec.service.FacturaVentaService;
-import com.consumoweb.serprolec.service.UsuarioService;
+import com.consumoweb.serprolec.model.dto.request.FacturaVentaRequestDto;
+import com.consumoweb.serprolec.model.dto.response.FacturaVentaResponseDto;
+import com.consumoweb.serprolec.service.IClienteService;
+import com.consumoweb.serprolec.service.IFacturaVentaService;
+import com.consumoweb.serprolec.service.IUsuarioService;
 
 @Controller
 @RequestMapping("/facturaventa")
 public class FacturaVentaController {
 
-	private final FacturaVentaService facturaVentaService;
-	private final ClienteService clienteService;
-	private final UsuarioService usuarioService;
+	@Autowired
+	private IFacturaVentaService servicioFacturaVenta;
 
-	public FacturaVentaController(FacturaVentaService facturaVentaService, ClienteService clienteService,
-			UsuarioService usuarioService) {
-		this.facturaVentaService = facturaVentaService;
-		this.clienteService = clienteService;
-		this.usuarioService = usuarioService;
-	}
+	@Autowired
+	private IClienteService servicioCliente;
+
+	@Autowired
+	private IUsuarioService servicioUsuario;
 
 	@GetMapping
-	public String listar(Model model) {
-		model.addAttribute("facturasVenta", facturaVentaService.listarTodos());
+	public String leerPagina(Model model) {
+		model.addAttribute("facturasVenta", servicioFacturaVenta.listarFacturaVenta());
 		return "facturaventa/listarfacturaventa";
 	}
 
 	@GetMapping("/nuevo")
 	public String nuevo(Model model) {
-		model.addAttribute("facturaVenta", new FacturaVentaDto());
+		model.addAttribute("idFacturaVenta", null);
+		model.addAttribute("facturaVenta", new FacturaVentaRequestDto());
 		cargarListas(model);
 		return "facturaventa/formulario";
 	}
 
 	@GetMapping("/editar/{id}")
 	public String editar(@PathVariable Long id, Model model) {
-		FacturaVentaDto facturaVenta = facturaVentaService.buscarPorId(id);
-		if (facturaVenta.getFkClienteEntity() == null) {
-			facturaVenta.setFkClienteEntity(new ClienteDto());
-		}
-		if (facturaVenta.getFkUsuarioEntity() == null) {
-			facturaVenta.setFkUsuarioEntity(new UsuarioDto());
-		}
+		FacturaVentaResponseDto facturaBD = servicioFacturaVenta.buscarFacturaVentaPorId(id);
+		FacturaVentaRequestDto facturaVenta = new FacturaVentaRequestDto();
+		facturaVenta.setNumeroFactura(facturaBD.getNumeroFactura());
+		facturaVenta.setFechaFactura(facturaBD.getFechaFactura());
+		facturaVenta.setFkClienteEntity(facturaBD.getFkClienteEntity());
+		facturaVenta.setFkUsuarioEntity(facturaBD.getFkUsuarioEntity());
+		facturaVenta.setSubtotal(facturaBD.getSubtotal());
+		facturaVenta.setIva(facturaBD.getIva());
+		facturaVenta.setTotal(facturaBD.getTotal());
+		facturaVenta.setEstado(facturaBD.getEstado());
+		model.addAttribute("idFacturaVenta", id);
 		model.addAttribute("facturaVenta", facturaVenta);
 		cargarListas(model);
 		return "facturaventa/formulario";
 	}
 
 	@PostMapping("/guardar")
-	public String guardar(@ModelAttribute FacturaVentaDto facturaVenta) {
-		if (facturaVenta.getIdFacturaVenta() == null) {
-			facturaVentaService.guardar(facturaVenta);
+	public String guardar(@RequestParam(required = false) Long idFacturaVenta,
+			@ModelAttribute FacturaVentaRequestDto facturaVenta) {
+		if (idFacturaVenta == null) {
+			servicioFacturaVenta.guardarFacturaVenta(facturaVenta);
 		} else {
-			facturaVentaService.actualizar(facturaVenta.getIdFacturaVenta(), facturaVenta);
+			servicioFacturaVenta.actualizarFacturaVenta(idFacturaVenta, facturaVenta);
 		}
 		return "redirect:/facturaventa";
 	}
 
 	@GetMapping("/eliminar/{id}")
 	public String eliminar(@PathVariable Long id) {
-		facturaVentaService.eliminar(id);
+		servicioFacturaVenta.eliminarFacturaVenta(id);
 		return "redirect:/facturaventa";
 	}
 
 	private void cargarListas(Model model) {
-		model.addAttribute("clientes", clienteService.listarTodos());
-		model.addAttribute("usuarios", usuarioService.listarTodos());
+		model.addAttribute("clientes", servicioCliente.listarCliente());
+		model.addAttribute("usuarios", servicioUsuario.listarUsuario());
 	}
 }

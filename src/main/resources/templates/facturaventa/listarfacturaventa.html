@@ -1,81 +1,68 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Plantilla/plantillaui}">
 
-<head th:replace="~{fragments/plantilla :: head(titulo='Facturas de Venta')}"></head>
+<head>
+    <title>Facturas de Venta</title>
+</head>
 
-<body id="page-top">
-    <div id="wrapper">
+<body>
+    <div layout:fragment="contenido">
+        <h1 class="h3 mb-4 text-gray-800">Facturas de Venta</h1>
 
-        <ul th:replace="~{fragments/plantilla :: sidebar}"></ul>
-
-        <div id="content-wrapper" class="d-flex flex-column">
-            <div id="content">
-
-                <nav th:replace="~{fragments/plantilla :: topbar}"></nav>
-
-                <div class="container-fluid">
-                    <h1 class="h3 mb-4 text-gray-800">Facturas de Venta</h1>
-
-                    <div class="card shadow mb-4">
-                        <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                            <h6 class="m-0 font-weight-bold text-primary">Listado de facturas de venta</h6>
-                            <a th:href="@{/facturaventa/nuevo}" class="btn btn-primary btn-sm">
-                                <i class="fas fa-plus"></i> Nueva factura
-                            </a>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-bordered">
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Numero</th>
-                                            <th>Fecha</th>
-                                            <th>Cliente</th>
-                                            <th>Usuario</th>
-                                            <th>Total</th>
-                                            <th>Estado</th>
-                                            <th>Acciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr th:each="factura : ${facturasVenta}">
-                                            <td th:text="${factura.idFacturaVenta}"></td>
-                                            <td th:text="${factura.numeroFactura}"></td>
-                                            <td th:text="${factura.fechaFactura}"></td>
-                                            <td th:text="${factura.fkClienteEntity != null ? factura.fkClienteEntity.nombres : ''}"></td>
-                                            <td th:text="${factura.fkUsuarioEntity != null ? factura.fkUsuarioEntity.nombreUsuario : ''}"></td>
-                                            <td th:text="${factura.total}"></td>
-                                            <td th:text="${factura.estado}"></td>
-                                            <td>
-                                                <a th:href="@{/detallefacturaventa}" class="btn btn-info btn-sm" title="Ver detalles">
-                                                    <i class="fas fa-list"></i>
-                                                </a>
-                                                <a th:href="@{/facturaventa/editar/{id}(id=${factura.idFacturaVenta})}"
-                                                    class="btn btn-warning btn-sm">
-                                                    <i class="fas fa-edit"></i>
-                                                </a>
-                                                <a th:href="@{/facturaventa/eliminar/{id}(id=${factura.idFacturaVenta})}"
-                                                    class="btn btn-danger btn-sm"
-                                                    onclick="return confirm('¿Eliminar esta factura?');">
-                                                    <i class="fas fa-trash"></i>
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Listado de facturas de venta</h6>
+                <a th:href="@{/facturaventa/nuevo}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> Nueva factura
+                </a>
             </div>
-
-            <footer th:replace="~{fragments/plantilla :: footer}"></footer>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Numero</th>
+                                <th>Fecha</th>
+                                <th>Cliente</th>
+                                <th>Usuario</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="factura : ${facturasVenta}">
+                                <td th:text="${factura.idFacturaVenta}"></td>
+                                <td th:text="${factura.numeroFactura}"></td>
+                                <td th:text="${factura.fechaFactura}"></td>
+                                <td th:text="${factura.fkClienteEntity != null ? factura.fkClienteEntity.nombres : ''}"></td>
+                                <td th:text="${factura.fkUsuarioEntity != null ? factura.fkUsuarioEntity.nombreUsuario : ''}"></td>
+                                <td th:text="${factura.total}"></td>
+                                <td th:text="${factura.estado}"></td>
+                                <td>
+                                    <a th:href="@{/detallefacturaventa}" class="btn btn-info btn-sm" title="Ver detalles">
+                                        <i class="fas fa-list"></i>
+                                    </a>
+                                    <a th:href="@{/facturaventa/editar/{id}(id=${factura.idFacturaVenta})}"
+                                        class="btn btn-warning btn-sm">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a th:href="@{/facturaventa/eliminar/{id}(id=${factura.idFacturaVenta})}"
+                                        class="btn btn-danger btn-sm"
+                                        onclick="return confirm('¿Eliminar esta factura?');">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
-
-    <div th:replace="~{fragments/plantilla :: scripts}"></div>
 </body>
 
 </html>

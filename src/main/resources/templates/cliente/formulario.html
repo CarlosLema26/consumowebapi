@@ -1,80 +1,67 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Plantilla/plantillaui}">
 
-<head th:replace="~{fragments/plantilla :: head(titulo='Cliente')}"></head>
+<head>
+    <title>Cliente</title>
+</head>
 
-<body id="page-top">
-    <div id="wrapper">
+<body>
+    <div layout:fragment="contenido">
+        <h1 class="h3 mb-4 text-gray-800"
+            th:text="${idCliente == null} ? 'Nuevo cliente' : 'Editar cliente'"></h1>
 
-        <ul th:replace="~{fragments/plantilla :: sidebar}"></ul>
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <form th:action="@{/cliente/guardar}" th:object="${cliente}" method="post">
+                    <input type="hidden" name="idCliente" th:value="${idCliente}">
 
-        <div id="content-wrapper" class="d-flex flex-column">
-            <div id="content">
-
-                <nav th:replace="~{fragments/plantilla :: topbar}"></nav>
-
-                <div class="container-fluid">
-                    <h1 class="h3 mb-4 text-gray-800"
-                        th:text="${cliente.idCliente == null} ? 'Nuevo cliente' : 'Editar cliente'"></h1>
-
-                    <div class="card shadow mb-4">
-                        <div class="card-body">
-                            <form th:action="@{/cliente/guardar}" th:object="${cliente}" method="post">
-                                <input type="hidden" th:field="*{idCliente}">
-
-                                <div class="form-row">
-                                    <div class="form-group col-md-6">
-                                        <label>Nombres</label>
-                                        <input type="text" class="form-control" th:field="*{nombres}" required>
-                                    </div>
-                                    <div class="form-group col-md-6">
-                                        <label>Apellidos</label>
-                                        <input type="text" class="form-control" th:field="*{apellidos}">
-                                    </div>
-                                </div>
-
-                                <div class="form-row">
-                                    <div class="form-group col-md-4">
-                                        <label>Cedula/RUC</label>
-                                        <input type="text" class="form-control" th:field="*{cedulaRuc}">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label>Telefono</label>
-                                        <input type="text" class="form-control" th:field="*{telefono}">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label>Correo</label>
-                                        <input type="email" class="form-control" th:field="*{correo}">
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Direccion</label>
-                                    <input type="text" class="form-control" th:field="*{direccion}">
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Estado</label>
-                                    <select class="form-control" th:field="*{estado}">
-                                        <option value="ACTIVO">ACTIVO</option>
-                                        <option value="INACTIVO">INACTIVO</option>
-                                    </select>
-                                </div>
-
-                                <button type="submit" class="btn btn-primary">Guardar</button>
-                                <a th:href="@{/cliente}" class="btn btn-secondary">Cancelar</a>
-                            </form>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Nombres</label>
+                            <input type="text" class="form-control" th:field="*{nombres}" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Apellidos</label>
+                            <input type="text" class="form-control" th:field="*{apellidos}">
                         </div>
                     </div>
-                </div>
 
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label>Cedula/RUC</label>
+                            <input type="text" class="form-control" th:field="*{cedulaRuc}">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Telefono</label>
+                            <input type="text" class="form-control" th:field="*{telefono}">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Correo</label>
+                            <input type="email" class="form-control" th:field="*{correo}">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Direccion</label>
+                        <input type="text" class="form-control" th:field="*{direccion}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Estado</label>
+                        <select class="form-control" th:field="*{estado}">
+                            <option value="ACTIVO">ACTIVO</option>
+                            <option value="INACTIVO">INACTIVO</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <a th:href="@{/cliente}" class="btn btn-secondary">Cancelar</a>
+                </form>
             </div>
-
-            <footer th:replace="~{fragments/plantilla :: footer}"></footer>
         </div>
     </div>
-
-    <div th:replace="~{fragments/plantilla :: scripts}"></div>
 </body>
 
 </html>

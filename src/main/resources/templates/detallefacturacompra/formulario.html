@@ -1,74 +1,61 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Plantilla/plantillaui}">
 
-<head th:replace="~{fragments/plantilla :: head(titulo='Detalle Factura Compra')}"></head>
+<head>
+    <title>Detalle Factura Compra</title>
+</head>
 
-<body id="page-top">
-    <div id="wrapper">
+<body>
+    <div layout:fragment="contenido">
+        <h1 class="h3 mb-4 text-gray-800"
+            th:text="${idDetalleFacturaCompra == null} ? 'Nuevo detalle' : 'Editar detalle'"></h1>
 
-        <ul th:replace="~{fragments/plantilla :: sidebar}"></ul>
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <form th:action="@{/detallefacturacompra/guardar}" th:object="${detalle}" method="post">
+                    <input type="hidden" name="idDetalleFacturaCompra" th:value="${idDetalleFacturaCompra}">
 
-        <div id="content-wrapper" class="d-flex flex-column">
-            <div id="content">
+                    <div class="form-group">
+                        <label>Factura de compra</label>
+                        <select class="form-control" th:field="*{fkFacturaCompraEntity.idFacturaCompra}">
+                            <option value="">-- Seleccione --</option>
+                            <option th:each="factura : ${facturasCompra}" th:value="${factura.idFacturaCompra}"
+                                th:text="${factura.numeroFactura}"></option>
+                        </select>
+                    </div>
 
-                <nav th:replace="~{fragments/plantilla :: topbar}"></nav>
+                    <div class="form-group">
+                        <label>Producto</label>
+                        <select class="form-control" th:field="*{fkProductoEntity.idProducto}">
+                            <option value="">-- Seleccione --</option>
+                            <option th:each="producto : ${productos}" th:value="${producto.idProducto}"
+                                th:text="${producto.nombreProducto}"></option>
+                        </select>
+                    </div>
 
-                <div class="container-fluid">
-                    <h1 class="h3 mb-4 text-gray-800"
-                        th:text="${detalle.idDetalleFacturaCompra == null} ? 'Nuevo detalle' : 'Editar detalle'"></h1>
-
-                    <div class="card shadow mb-4">
-                        <div class="card-body">
-                            <form th:action="@{/detallefacturacompra/guardar}" th:object="${detalle}" method="post">
-                                <input type="hidden" th:field="*{idDetalleFacturaCompra}">
-
-                                <div class="form-group">
-                                    <label>Factura de compra</label>
-                                    <select class="form-control" th:field="*{fkFacturaCompraEntity.idFacturaCompra}">
-                                        <option value="">-- Seleccione --</option>
-                                        <option th:each="factura : ${facturasCompra}" th:value="${factura.idFacturaCompra}"
-                                            th:text="${factura.numeroFactura}"></option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group">
-                                    <label>Producto</label>
-                                    <select class="form-control" th:field="*{fkProductoEntity.idProducto}">
-                                        <option value="">-- Seleccione --</option>
-                                        <option th:each="producto : ${productos}" th:value="${producto.idProducto}"
-                                            th:text="${producto.nombreProducto}"></option>
-                                    </select>
-                                </div>
-
-                                <div class="form-row">
-                                    <div class="form-group col-md-4">
-                                        <label>Cantidad</label>
-                                        <input type="number" class="form-control" th:field="*{cantidad}">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label>Precio unitario</label>
-                                        <input type="number" step="0.01" class="form-control" th:field="*{precioUnitario}">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label>Subtotal</label>
-                                        <input type="number" step="0.01" class="form-control" th:field="*{subtotal}">
-                                    </div>
-                                </div>
-
-                                <button type="submit" class="btn btn-primary">Guardar</button>
-                                <a th:href="@{/detallefacturacompra}" class="btn btn-secondary">Cancelar</a>
-                            </form>
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label>Cantidad</label>
+                            <input type="number" class="form-control" th:field="*{cantidad}">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Precio unitario</label>
+                            <input type="number" step="0.01" class="form-control" th:field="*{precioUnitario}">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Subtotal</label>
+                            <input type="number" step="0.01" class="form-control" th:field="*{subtotal}">
                         </div>
                     </div>
-                </div>
 
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                    <a th:href="@{/detallefacturacompra}" class="btn btn-secondary">Cancelar</a>
+                </form>
             </div>
-
-            <footer th:replace="~{fragments/plantilla :: footer}"></footer>
         </div>
     </div>
-
-    <div th:replace="~{fragments/plantilla :: scripts}"></div>
 </body>
 
 </html>

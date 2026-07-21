@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+    xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Serprolec</title>
+    <link href="/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link
+        href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+        rel="stylesheet">
+    <link href="/css/sb-admin-2.min.css" rel="stylesheet">
+</head>
+
+<body id="page-top">
+
+    <div id="wrapper">
+
+        <!-- Sidebar -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <a class="sidebar-brand d-flex align-items-center justify-content-center" th:href="@{/}">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-boxes-stacked"></i>
+                </div>
+                <div class="sidebar-brand-text mx-3">Serprolec</div>
+            </a>
+
+            <hr class="sidebar-divider my-0">
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/}">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
+
+            <div class="sidebar-heading">
+                Inventario
+            </div>
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/producto}">
+                    <i class="fas fa-fw fa-box"></i>
+                    <span>Productos</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/categoria}">
+                    <i class="fas fa-fw fa-tags"></i>
+                    <span>Categorias</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
+
+            <div class="sidebar-heading">
+                Administracion
+            </div>
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/usuario}">
+                    <i class="fas fa-fw fa-user"></i>
+                    <span>Usuarios</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/rol}">
+                    <i class="fas fa-fw fa-user-shield"></i>
+                    <span>Roles</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
+
+            <div class="sidebar-heading">
+                Compras
+            </div>
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/proveedor}">
+                    <i class="fas fa-fw fa-truck"></i>
+                    <span>Proveedores</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/facturacompra}">
+                    <i class="fas fa-fw fa-file-invoice-dollar"></i>
+                    <span>Facturas Compra</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/detallefacturacompra}">
+                    <i class="fas fa-fw fa-list"></i>
+                    <span>Detalle Fact. Compra</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
+
+            <div class="sidebar-heading">
+                Ventas
+            </div>
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/cliente}">
+                    <i class="fas fa-fw fa-users"></i>
+                    <span>Clientes</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/facturaventa}">
+                    <i class="fas fa-fw fa-file-invoice"></i>
+                    <span>Facturas Venta</span></a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/detallefacturaventa}">
+                    <i class="fas fa-fw fa-list"></i>
+                    <span>Detalle Fact. Venta</span></a>
+            </li>
+
+            <hr class="sidebar-divider">
+
+            <div class="sidebar-heading">
+                Movimientos
+            </div>
+
+            <li class="nav-item">
+                <a class="nav-link" th:href="@{/movimientoinventario}">
+                    <i class="fas fa-fw fa-right-left"></i>
+                    <span>Mov. Inventario</span></a>
+            </li>
+
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+        </ul>
+        <!-- End of Sidebar -->
+
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <form class="form-inline">
+                        <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                            <i class="fa fa-bars"></i>
+                        </button>
+                    </form>
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item">
+                            <span class="nav-link text-gray-600">Sistema de Inventario</span>
+                        </li>
+                    </ul>
+                </nav>
+                <!-- End of Topbar -->
+
+                <!-- Begin Page Content -->
+                <div class="container-fluid">
+                    <div layout:fragment="contenido"></div>
+                </div>
+                <!-- /.container-fluid -->
+
+            </div>
+            <!-- End of Main Content -->
+
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Copyright &copy; Serprolec</span>
+                    </div>
+                </div>
+            </footer>
+
+        </div>
+        <!-- End of Content Wrapper -->
+
+    </div>
+    <!-- End of Page Wrapper -->
+
+    <script src="/vendor/jquery/jquery.min.js"></script>
+    <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/vendor/jquery-easing/jquery.easing.min.js"></script>
+    <script src="/js/sb-admin-2.min.js"></script>
+
+    <th:block layout:fragment="scripts"></th:block>
+
+</body>
+
+</html>

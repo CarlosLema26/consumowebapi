@@ -1,5 +1,6 @@
 package com.consumoweb.serprolec.controller;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,51 +8,60 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
-import com.consumoweb.serprolec.dto.ClienteDto;
-import com.consumoweb.serprolec.service.ClienteService;
+import com.consumoweb.serprolec.model.dto.request.ClienteRequestDto;
+import com.consumoweb.serprolec.service.IClienteService;
 
 @Controller
 @RequestMapping("/cliente")
 public class ClienteController {
 
-	private final ClienteService clienteService;
-
-	public ClienteController(ClienteService clienteService) {
-		this.clienteService = clienteService;
-	}
+	@Autowired
+	private IClienteService servicioCliente;
 
 	@GetMapping
-	public String listar(Model model) {
-		model.addAttribute("clientes", clienteService.listarTodos());
+	public String leerPagina(Model model) {
+		model.addAttribute("clientes", servicioCliente.listarCliente());
 		return "cliente/listarcliente";
 	}
 
 	@GetMapping("/nuevo")
 	public String nuevo(Model model) {
-		model.addAttribute("cliente", new ClienteDto());
+		model.addAttribute("idCliente", null);
+		model.addAttribute("cliente", new ClienteRequestDto());
 		return "cliente/formulario";
 	}
 
 	@GetMapping("/editar/{id}")
 	public String editar(@PathVariable Long id, Model model) {
-		model.addAttribute("cliente", clienteService.buscarPorId(id));
+		var clienteBD = servicioCliente.buscarClientePorId(id);
+		ClienteRequestDto cliente = new ClienteRequestDto();
+		cliente.setNombres(clienteBD.getNombres());
+		cliente.setApellidos(clienteBD.getApellidos());
+		cliente.setCedulaRuc(clienteBD.getCedulaRuc());
+		cliente.setDireccion(clienteBD.getDireccion());
+		cliente.setTelefono(clienteBD.getTelefono());
+		cliente.setCorreo(clienteBD.getCorreo());
+		cliente.setEstado(clienteBD.getEstado());
+		model.addAttribute("idCliente", id);
+		model.addAttribute("cliente", cliente);
 		return "cliente/formulario";
 	}
 
 	@PostMapping("/guardar")
-	public String guardar(@ModelAttribute ClienteDto cliente) {
-		if (cliente.getIdCliente() == null) {
-			clienteService.guardar(cliente);
+	public String guardar(@RequestParam(required = false) Long idCliente, @ModelAttribute ClienteRequestDto cliente) {
+		if (idCliente == null) {
+			servicioCliente.guardarCliente(cliente);
 		} else {
-			clienteService.actualizar(cliente.getIdCliente(), cliente);
+			servicioCliente.actualizarCliente(idCliente, cliente);
 		}
 		return "redirect:/cliente";
 	}
 
 	@GetMapping("/eliminar/{id}")
 	public String eliminar(@PathVariable Long id) {
-		clienteService.eliminar(id);
+		servicioCliente.eliminarCliente(id);
 		return "redirect:/cliente";
 	}
 }

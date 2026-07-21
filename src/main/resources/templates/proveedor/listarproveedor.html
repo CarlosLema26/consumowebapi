@@ -1,76 +1,63 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Plantilla/plantillaui}">
 
-<head th:replace="~{fragments/plantilla :: head(titulo='Proveedores')}"></head>
+<head>
+    <title>Proveedores</title>
+</head>
 
-<body id="page-top">
-    <div id="wrapper">
+<body>
+    <div layout:fragment="contenido">
+        <h1 class="h3 mb-4 text-gray-800">Proveedores</h1>
 
-        <ul th:replace="~{fragments/plantilla :: sidebar}"></ul>
-
-        <div id="content-wrapper" class="d-flex flex-column">
-            <div id="content">
-
-                <nav th:replace="~{fragments/plantilla :: topbar}"></nav>
-
-                <div class="container-fluid">
-                    <h1 class="h3 mb-4 text-gray-800">Proveedores</h1>
-
-                    <div class="card shadow mb-4">
-                        <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                            <h6 class="m-0 font-weight-bold text-primary">Listado de proveedores</h6>
-                            <a th:href="@{/proveedor/nuevo}" class="btn btn-primary btn-sm">
-                                <i class="fas fa-plus"></i> Nuevo proveedor
-                            </a>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-bordered">
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Nombre</th>
-                                            <th>RUC</th>
-                                            <th>Telefono</th>
-                                            <th>Correo</th>
-                                            <th>Estado</th>
-                                            <th>Acciones</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr th:each="proveedor : ${proveedores}">
-                                            <td th:text="${proveedor.idProveedor}"></td>
-                                            <td th:text="${proveedor.nombreProveedor}"></td>
-                                            <td th:text="${proveedor.ruc}"></td>
-                                            <td th:text="${proveedor.telefono}"></td>
-                                            <td th:text="${proveedor.correo}"></td>
-                                            <td th:text="${proveedor.estado}"></td>
-                                            <td>
-                                                <a th:href="@{/proveedor/editar/{id}(id=${proveedor.idProveedor})}"
-                                                    class="btn btn-warning btn-sm">
-                                                    <i class="fas fa-edit"></i>
-                                                </a>
-                                                <a th:href="@{/proveedor/eliminar/{id}(id=${proveedor.idProveedor})}"
-                                                    class="btn btn-danger btn-sm"
-                                                    onclick="return confirm('¿Eliminar este proveedor?');">
-                                                    <i class="fas fa-trash"></i>
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Listado de proveedores</h6>
+                <a th:href="@{/proveedor/nuevo}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> Nuevo proveedor
+                </a>
             </div>
-
-            <footer th:replace="~{fragments/plantilla :: footer}"></footer>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nombre</th>
+                                <th>RUC</th>
+                                <th>Telefono</th>
+                                <th>Correo</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="proveedor : ${proveedores}">
+                                <td th:text="${proveedor.idProveedor}"></td>
+                                <td th:text="${proveedor.nombreProveedor}"></td>
+                                <td th:text="${proveedor.ruc}"></td>
+                                <td th:text="${proveedor.telefono}"></td>
+                                <td th:text="${proveedor.correo}"></td>
+                                <td th:text="${proveedor.estado}"></td>
+                                <td>
+                                    <a th:href="@{/proveedor/editar/{id}(id=${proveedor.idProveedor})}"
+                                        class="btn btn-warning btn-sm">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a th:href="@{/proveedor/eliminar/{id}(id=${proveedor.idProveedor})}"
+                                        class="btn btn-danger btn-sm"
+                                        onclick="return confirm('¿Eliminar este proveedor?');">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
-
-    <div th:replace="~{fragments/plantilla :: scripts}"></div>
 </body>
 
 </html>
