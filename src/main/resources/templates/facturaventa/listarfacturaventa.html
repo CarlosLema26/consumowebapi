@@ -11,6 +11,13 @@
     <div layout:fragment="contenido">
         <h1 class="h3 mb-4 text-gray-800">Facturas de Venta</h1>
 
+        <div th:if="${mensaje != null}" class="alert alert-success">
+            <i class="fas fa-check-circle"></i> <span th:text="${mensaje}"></span>
+        </div>
+        <div th:if="${error != null}" class="alert alert-danger">
+            <i class="fas fa-circle-exclamation"></i> <span th:text="${error}"></span>
+        </div>
+
         <div class="card shadow mb-4">
             <div class="card-header py-3 d-flex justify-content-between align-items-center">
                 <h6 class="m-0 font-weight-bold text-primary">Listado de facturas de venta</h6>
@@ -19,8 +26,14 @@
                 </a>
             </div>
             <div class="card-body">
+                <div class="form-inline mb-3">
+                    <label class="mr-2">Buscar por numero de factura</label>
+                    <input type="text" class="form-control" placeholder="Numero de factura"
+                        data-filtro-tabla="tablaFacturasVenta" data-filtro-columna="1">
+                </div>
+
                 <div class="table-responsive">
-                    <table class="table table-bordered">
+                    <table class="table table-bordered" id="tablaFacturasVenta">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -43,18 +56,25 @@
                                 <td th:text="${factura.total}"></td>
                                 <td th:text="${factura.estado}"></td>
                                 <td>
-                                    <a th:href="@{/detallefacturaventa}" class="btn btn-info btn-sm" title="Ver detalles">
+                                    <a th:href="@{/facturaventa/detalles/{id}(id=${factura.idFacturaVenta})}"
+                                        class="btn btn-info btn-sm" title="Ver detalles">
                                         <i class="fas fa-list"></i>
                                     </a>
                                     <a th:href="@{/facturaventa/editar/{id}(id=${factura.idFacturaVenta})}"
-                                        class="btn btn-warning btn-sm">
+                                        class="btn btn-warning btn-sm" title="Editar">
                                         <i class="fas fa-edit"></i>
                                     </a>
-                                    <a th:href="@{/facturaventa/eliminar/{id}(id=${factura.idFacturaVenta})}"
-                                        class="btn btn-danger btn-sm"
-                                        onclick="return confirm('¿Eliminar esta factura?');">
-                                        <i class="fas fa-trash"></i>
+                                    <a th:if="${factura.estado != 'ANULADA'}"
+                                        th:href="@{/facturaventa/anular/{id}(id=${factura.idFacturaVenta})}"
+                                        class="btn btn-danger btn-sm" title="Anular"
+                                        onclick="return confirm('¿Anular esta factura? Se devolvera el stock de sus productos.');">
+                                        <i class="fas fa-ban"></i>
                                     </a>
+                                </td>
+                            </tr>
+                            <tr data-fila-vacia style="display: none;">
+                                <td colspan="8" class="text-center text-muted">
+                                    No se encontraron facturas con ese numero.
                                 </td>
                             </tr>
                         </tbody>
@@ -63,6 +83,10 @@
             </div>
         </div>
     </div>
+
+    <th:block layout:fragment="scripts">
+        <script src="/js/filtro-tabla.js"></script>
+    </th:block>
 </body>
 
 </html>

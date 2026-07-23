@@ -19,8 +19,14 @@
                 </a>
             </div>
             <div class="card-body">
+                <div class="form-inline mb-3">
+                    <label class="mr-2">Buscar por nombre</label>
+                    <input type="text" class="form-control" placeholder="Nombre de la categoria"
+                        data-filtro-tabla="tablaCategorias" data-filtro-columna="1">
+                </div>
+
                 <div class="table-responsive">
-                    <table class="table table-bordered">
+                    <table class="table table-bordered" id="tablaCategorias">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -48,12 +54,21 @@
                                     </a>
                                 </td>
                             </tr>
+                            <tr data-fila-vacia style="display: none;">
+                                <td colspan="5" class="text-center text-muted">
+                                    No se encontraron categorias con ese nombre.
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
         </div>
     </div>
+
+    <th:block layout:fragment="scripts">
+        <script src="/js/filtro-tabla.js"></script>
+    </th:block>
 </body>
 
 </html>

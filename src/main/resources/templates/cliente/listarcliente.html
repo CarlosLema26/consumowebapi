@@ -19,6 +19,21 @@
                 </a>
             </div>
             <div class="card-body">
+                <form th:action="@{/cliente}" method="get" class="form-inline mb-3">
+                    <label class="mr-2">Buscar por nombre</label>
+                    <input type="text" name="nombre" class="form-control mr-2" th:value="${nombre}"
+                        placeholder="Nombres del cliente">
+                    <button type="submit" class="btn btn-primary btn-sm mr-2">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                    <a th:if="${nombre != null and !nombre.isEmpty()}" th:href="@{/cliente}"
+                        class="btn btn-secondary btn-sm">Limpiar</a>
+                </form>
+
+                <div th:if="${#lists.isEmpty(clientes)}" class="alert alert-info">
+                    No se encontraron clientes.
+                </div>
+
                 <div class="table-responsive">
                     <table class="table table-bordered">
                         <thead>

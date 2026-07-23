@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Plantilla/plantillaui}">
+
+<head>
+    <title>Error</title>
+</head>
+
+<body>
+    <div layout:fragment="contenido">
+        <h1 class="h3 mb-4 text-gray-800">Ocurrio un error</h1>
+
+        <div class="card shadow mb-4 border-left-danger">
+            <div class="card-body">
+                <div class="alert alert-danger mb-3" role="alert">
+                    <i class="fas fa-triangle-exclamation"></i>
+                    <span th:text="${error}"></span>
+                </div>
+                <p class="text-muted" th:if="${status != null}">Codigo de estado del backend: <span th:text="${status}"></span></p>
+                <a th:href="@{/}" class="btn btn-primary">
+                    <i class="fas fa-arrow-left"></i> Volver al dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

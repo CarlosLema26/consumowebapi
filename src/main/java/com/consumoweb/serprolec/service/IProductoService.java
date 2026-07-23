@@ -19,6 +19,8 @@ public interface IProductoService {
 
 	void desactivarProducto(Long id);
 
+	List<ProductoResponseDto> buscarProductoPorNombre(String nombreProducto);
+
 	List<ProductoResponseDto> listarProductoStockMinimo();
 
 	List<ProductoResponseDto> buscarProductoPorCategoria(Long idCategoria);

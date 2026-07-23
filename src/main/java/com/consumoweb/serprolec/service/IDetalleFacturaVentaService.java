@@ -9,6 +9,12 @@ public interface IDetalleFacturaVentaService {
 
 	List<DetalleFacturaVentaResponseDto> listarDetalleFacturaVenta();
 
+	/**
+	 * Detalles de una factura concreta. Si la API todavia no expone el endpoint
+	 * por factura, devuelve una lista vacia en lugar de propagar el error.
+	 */
+	List<DetalleFacturaVentaResponseDto> listarPorFactura(Long idFacturaVenta);
+
 	DetalleFacturaVentaResponseDto buscarDetalleFacturaVentaPorId(Long id);
 
 	DetalleFacturaVentaResponseDto guardarDetalleFacturaVenta(DetalleFacturaVentaRequestDto detalle);

@@ -44,7 +44,8 @@
                                 <td class="text-danger font-weight-bold" th:text="${producto.stockActual}"></td>
                                 <td th:text="${producto.stockMinimo}"></td>
                                 <td>
-                                    <a th:href="@{/producto/editar/{id}(id=${producto.idProducto})}"
+                                    <a th:if="${session.rol == 'ADMINISTRADOR'}"
+                                        th:href="@{/producto/editar/{id}(id=${producto.idProducto})}"
                                         class="btn btn-warning btn-sm" title="Editar">
                                         <i class="fas fa-edit"></i>
                                     </a>

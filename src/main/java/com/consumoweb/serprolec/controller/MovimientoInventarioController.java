@@ -5,17 +5,23 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import com.consumoweb.serprolec.model.dto.request.MovimientoInventarioRequestDto;
-import com.consumoweb.serprolec.model.dto.response.MovimientoInventarioResponseDto;
+import com.consumoweb.serprolec.model.dto.response.UsuarioResponseDto;
 import com.consumoweb.serprolec.service.IMovimientoInventarioService;
 import com.consumoweb.serprolec.service.IProductoService;
-import com.consumoweb.serprolec.service.IUsuarioService;
+import com.consumoweb.serprolec.util.ManejadorErrores;
 
+import jakarta.servlet.http.HttpSession;
+
+/**
+ * Los movimientos de inventario son un registro historico: se pueden consultar y
+ * crear, pero no editar ni eliminar. Una correccion se hace registrando un
+ * movimiento de ajuste, no modificando el historico.
+ */
 @Controller
 @RequestMapping("/movimientoinventario")
 public class MovimientoInventarioController {
@@ -26,9 +32,6 @@ public class MovimientoInventarioController {
 	@Autowired
 	private IProductoService servicioProducto;
 
-	@Autowired
-	private IUsuarioService servicioUsuario;
-
 	@GetMapping
 	public String leerPagina(Model model) {
 		model.addAttribute("movimientos", servicioMovimientoInventario.listarMovimientoInventario());
@@ -37,49 +40,30 @@ public class MovimientoInventarioController {
 
 	@GetMapping("/nuevo")
 	public String nuevo(Model model) {
-		model.addAttribute("idMovimientoInventario", null);
 		model.addAttribute("movimiento", new MovimientoInventarioRequestDto());
-		cargarListas(model);
-		return "movimientoinventario/formulario";
-	}
-
-	@GetMapping("/editar/{id}")
-	public String editar(@PathVariable Long id, Model model) {
-		MovimientoInventarioResponseDto movimientoBD = servicioMovimientoInventario.buscarMovimientoInventarioPorId(id);
-		MovimientoInventarioRequestDto movimiento = new MovimientoInventarioRequestDto();
-		movimiento.setFkProductoEntity(movimientoBD.getFkProductoEntity());
-		movimiento.setFkUsuarioEntity(movimientoBD.getFkUsuarioEntity());
-		movimiento.setTipoMovimiento(movimientoBD.getTipoMovimiento());
-		movimiento.setCantidad(movimientoBD.getCantidad());
-		movimiento.setStockAnterior(movimientoBD.getStockAnterior());
-		movimiento.setStockNuevo(movimientoBD.getStockNuevo());
-		movimiento.setReferencia(movimientoBD.getReferencia());
-		movimiento.setObservacion(movimientoBD.getObservacion());
-		model.addAttribute("idMovimientoInventario", id);
-		model.addAttribute("movimiento", movimiento);
-		cargarListas(model);
+		model.addAttribute("productos", servicioProducto.listarProducto());
 		return "movimientoinventario/formulario";
 	}
 
 	@PostMapping("/guardar")
-	public String guardar(@RequestParam(required = false) Long idMovimientoInventario,
-			@ModelAttribute MovimientoInventarioRequestDto movimiento) {
-		if (idMovimientoInventario == null) {
-			servicioMovimientoInventario.guardarMovimientoInventario(movimiento);
-		} else {
-			servicioMovimientoInventario.actualizarMovimientoInventario(idMovimientoInventario, movimiento);
+	public String guardar(@ModelAttribute MovimientoInventarioRequestDto movimiento, HttpSession sesion,
+			Model model) {
+		Long idUsuario = (Long) sesion.getAttribute("idUsuario");
+		if (idUsuario != null) {
+			UsuarioResponseDto usuario = new UsuarioResponseDto();
+			usuario.setIdUsuario(idUsuario);
+			movimiento.setFkUsuarioEntity(usuario);
 		}
-		return "redirect:/movimientoinventario";
-	}
 
-	@GetMapping("/eliminar/{id}")
-	public String eliminar(@PathVariable Long id) {
-		servicioMovimientoInventario.eliminarMovimientoInventario(id);
-		return "redirect:/movimientoinventario";
-	}
-
-	private void cargarListas(Model model) {
-		model.addAttribute("productos", servicioProducto.listarProducto());
-		model.addAttribute("usuarios", servicioUsuario.listarUsuario());
+		try {
+			servicioMovimientoInventario.guardarMovimientoInventario(movimiento);
+			return "redirect:/movimientoinventario";
+		} catch (WebClientResponseException ex) {
+			// Por ejemplo: stock insuficiente para una salida.
+			model.addAttribute("error", ManejadorErrores.extraerMensaje(ex));
+			model.addAttribute("movimiento", movimiento);
+			model.addAttribute("productos", servicioProducto.listarProducto());
+			return "movimientoinventario/formulario";
+		}
 	}
 }

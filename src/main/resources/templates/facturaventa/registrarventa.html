@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Plantilla/plantillaui}">
+
+<head>
+    <title>Nueva Factura de Venta</title>
+</head>
+
+<body>
+    <div layout:fragment="contenido">
+        <h1 class="h3 mb-4 text-gray-800">Nueva factura de venta</h1>
+
+        <div id="alertaError" class="alert alert-danger d-none">
+            <i class="fas fa-circle-exclamation"></i>
+            <span id="mensajeError"></span>
+        </div>
+
+        <!-- Paso 1: cabecera -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Paso 1 - Datos de la factura</h6>
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group col-md-4">
+                        <label>Numero de factura <span class="text-danger">*</span></label>
+                        <input type="text" id="numeroFactura" class="form-control" placeholder="Ej. 001-001-000000123">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label>Fecha</label>
+                        <input type="date" id="fechaFactura" class="form-control">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label>Vendedor</label>
+                        <input type="text" class="form-control" th:value="${session.nombreCompleto}" readonly>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label>Cliente <span class="text-danger">*</span></label>
+                        <select id="idCliente" class="form-control">
+                            <option value="">-- Seleccione un cliente --</option>
+                            <option th:each="cliente : ${clientes}" th:value="${cliente.idCliente}"
+                                th:text="${cliente.nombres} + ' ' + ${cliente.apellidos} + ' (' + ${cliente.cedulaRuc} + ')'">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label>Estado</label>
+                        <select id="estadoFactura" class="form-control">
+                            <option value="PENDIENTE" selected>PENDIENTE</option>
+                            <option value="PAGADA">PAGADA</option>
+                            <option value="ANULADA">ANULADA</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paso 2: productos -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Paso 2 - Agregar productos</h6>
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group col-md-5">
+                        <label>Buscar producto</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            </div>
+                            <input type="text" id="buscadorProducto" class="form-control"
+                                placeholder="Escriba codigo o nombre para filtrar" autocomplete="off">
+                        </div>
+                        <small class="form-text text-muted" id="contadorProductos"></small>
+                    </div>
+                </div>
+
+                <div class="form-row align-items-end">
+                    <div class="form-group col-md-5">
+                        <label>Producto</label>
+                        <select id="selectorProducto" class="form-control">
+                            <option value="">-- Seleccione un producto --</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-2">
+                        <label>Precio unitario</label>
+                        <input type="number" id="precioUnitario" class="form-control" step="0.01" readonly>
+                    </div>
+                    <div class="form-group col-md-2">
+                        <label>Stock disponible</label>
+                        <input type="text" id="stockDisponible" class="form-control" readonly>
+                    </div>
+                    <div class="form-group col-md-2">
+                        <label>Cantidad</label>
+                        <input type="number" id="cantidad" class="form-control" min="1" value="1">
+                    </div>
+                    <div class="form-group col-md-1">
+                        <button type="button" id="btnAgregar" class="btn btn-success btn-block">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-center">Cantidad</th>
+                                <th class="text-right">Precio unitario</th>
+                                <th class="text-right">Subtotal</th>
+                                <th class="text-center">Accion</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoLineas">
+                            <tr id="filaSinLineas">
+                                <td colspan="5" class="text-center text-muted">
+                                    Aun no se han agregado productos.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paso 3: totales -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Paso 3 - Totales</h6>
+            </div>
+            <div class="card-body">
+                <div class="row justify-content-end">
+                    <div class="col-md-4">
+                        <table class="table table-sm">
+                            <tr>
+                                <th>Subtotal</th>
+                                <td class="text-right" id="totalSubtotal">0.00</td>
+                            </tr>
+                            <tr>
+                                <th>IVA (<span id="etiquetaIva">15</span>%)</th>
+                                <td class="text-right" id="totalIva">0.00</td>
+                            </tr>
+                            <tr class="font-weight-bold h5">
+                                <th>Total</th>
+                                <td class="text-right text-primary" id="totalGeneral">0.00</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paso 4: confirmacion -->
+        <div class="mb-4">
+            <button type="button" id="btnConfirmar" class="btn btn-primary">
+                <i class="fas fa-check"></i> Confirmar venta
+            </button>
+            <a th:href="@{/facturaventa}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </div>
+
+    <th:block layout:fragment="scripts">
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            var PRODUCTOS = /*[[${productos}]]*/ [];
+            var PORCENTAJE_IVA = /*[[${porcentajeIva}]]*/ 0.15;
+            var URL_REGISTRAR = /*[[@{/facturaventa/registrar}]]*/ '/facturaventa/registrar';
+            var URL_LISTADO = /*[[@{/facturaventa}]]*/ '/facturaventa';
+            /*]]>*/
+        </script>
+        <script src="/js/registrar-venta.js"></script>
+    </th:block>
+</body>
+
+</html>

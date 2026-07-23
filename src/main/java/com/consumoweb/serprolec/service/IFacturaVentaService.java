@@ -17,4 +17,10 @@ public interface IFacturaVentaService {
 
 	void eliminarFacturaVenta(Long id);
 
+	/**
+	 * Anula la factura: el backend devuelve el stock de sus productos mediante
+	 * movimientos de reverso y deja la factura en estado ANULADA (no la borra).
+	 */
+	FacturaVentaResponseDto anularFacturaVenta(Long id);
+
 }

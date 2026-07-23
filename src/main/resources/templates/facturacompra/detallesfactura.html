@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Plantilla/plantillaui}">
+
+<head>
+    <title>Detalle de Factura de Compra</title>
+</head>
+
+<body>
+    <div layout:fragment="contenido">
+        <h1 class="h3 mb-4 text-gray-800">Detalle de la factura de compra</h1>
+
+        <!-- Cabecera -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    Factura <span th:text="${factura.numeroFactura}"></span>
+                </h6>
+                <div>
+                    <a th:href="@{/detallefacturacompra/nuevo(idFactura=${factura.idFacturaCompra})}"
+                        class="btn btn-success btn-sm">
+                        <i class="fas fa-plus"></i> Anadir productos
+                    </a>
+                    <a th:href="@{/facturacompra}" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> Volver a facturas
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">Proveedor</small>
+                        <span
+                            th:text="${factura.fkProveedorEntity != null ? factura.fkProveedorEntity.nombreProveedor : '-'}"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">Fecha</small>
+                        <span th:text="${factura.fechaFactura}"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">Registrado por</small>
+                        <span
+                            th:text="${factura.fkUsuarioEntity != null ? factura.fkUsuarioEntity.nombreUsuario : '-'}"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">Estado</small>
+                        <span class="badge badge-primary" th:text="${factura.estado}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lineas -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Productos de esta factura</h6>
+            </div>
+            <div class="card-body">
+                <div th:if="${#lists.isEmpty(detalles)}" class="alert alert-warning mb-0">
+                    <i class="fas fa-triangle-exclamation"></i>
+                    No se encontraron productos asociados a esta factura.
+                    <div class="small mt-2">
+                        Si la factura si tenia productos, es posible que la API todavia no exponga
+                        la consulta de detalles por factura.
+                    </div>
+                </div>
+
+                <div class="table-responsive" th:unless="${#lists.isEmpty(detalles)}">
+                    <table class="table table-bordered" id="tablaDetalles">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Producto</th>
+                                <th class="text-center">Cantidad</th>
+                                <th class="text-right">Precio compra</th>
+                                <th class="text-right">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="detalle : ${detalles}">
+                                <td th:text="${detalle.idDetalleFacturaCompra}"></td>
+                                <td
+                                    th:text="${detalle.fkProductoEntity != null ? detalle.fkProductoEntity.nombreProducto : ''}">
+                                </td>
+                                <td class="text-center" th:text="${detalle.cantidad}"></td>
+                                <td class="text-right" th:text="${detalle.precioUnitario}"></td>
+                                <td class="text-right" th:text="${detalle.subtotal}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Totales -->
+        <div class="card shadow mb-4">
+            <div class="card-body">
+                <div class="row justify-content-end">
+                    <div class="col-md-4">
+                        <table class="table table-sm mb-0">
+                            <tr>
+                                <th>Subtotal</th>
+                                <td class="text-right" th:text="${factura.subtotal}"></td>
+                            </tr>
+                            <tr>
+                                <th>IVA</th>
+                                <td class="text-right" th:text="${factura.iva}"></td>
+                            </tr>
+                            <tr class="font-weight-bold h5">
+                                <th>Total</th>
+                                <td class="text-right text-primary" th:text="${factura.total}"></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{Plantilla/plantillaui}">
+
+<head>
+    <title>Agregar productos a factura de compra</title>
+</head>
+
+<body>
+    <div layout:fragment="contenido">
+        <h1 class="h3 mb-4 text-gray-800">Agregar productos a una factura de compra</h1>
+
+        <div id="alertaError" class="alert alert-danger d-none">
+            <i class="fas fa-circle-exclamation"></i>
+            <span id="mensajeError"></span>
+        </div>
+
+        <!-- Paso 1: factura destino -->
+        <!-- Caso A: se llego desde una factura concreta -> encabezado fijo -->
+        <div class="card shadow mb-4" th:if="${facturaSeleccionada != null}">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    Factura <span th:text="${facturaSeleccionada.numeroFactura}"></span>
+                </h6>
+            </div>
+            <div class="card-body">
+                <input type="hidden" id="idFactura" th:value="${facturaSeleccionada.idFacturaCompra}">
+                <div class="row">
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">Proveedor</small>
+                        <span
+                            th:text="${facturaSeleccionada.fkProveedorEntity != null ? facturaSeleccionada.fkProveedorEntity.nombreProveedor : '-'}"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">Fecha</small>
+                        <span th:text="${facturaSeleccionada.fechaFactura}"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <small class="text-muted d-block">Estado</small>
+                        <span class="badge badge-primary" th:text="${facturaSeleccionada.estado}"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Caso B: acceso directo sin factura -> selector -->
+        <div class="card shadow mb-4" th:if="${facturaSeleccionada == null}">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Paso 1 - Factura destino</h6>
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label>Factura de compra <span class="text-danger">*</span></label>
+                        <select id="idFactura" class="form-control">
+                            <option value="">-- Seleccione una factura --</option>
+                            <option th:each="factura : ${facturasCompra}" th:value="${factura.idFacturaCompra}"
+                                th:text="${factura.numeroFactura}
+                                    + (factura.fkProveedorEntity != null ? ' - ' + factura.fkProveedorEntity.nombreProveedor : '')">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paso 2: productos -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Paso 2 - Agregar productos</h6>
+            </div>
+            <div class="card-body">
+                <div class="form-row">
+                    <div class="form-group col-md-5">
+                        <label>Buscar producto</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                            </div>
+                            <input type="text" id="buscadorProducto" class="form-control"
+                                placeholder="Escriba codigo o nombre para filtrar" autocomplete="off">
+                        </div>
+                        <small class="form-text text-muted" id="contadorProductos"></small>
+                    </div>
+                </div>
+
+                <div class="form-row align-items-end">
+                    <div class="form-group col-md-5">
+                        <label>Producto</label>
+                        <select id="selectorProducto" class="form-control">
+                            <option value="">-- Seleccione un producto --</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-2">
+                        <label>Precio compra</label>
+                        <input type="number" id="precioUnitario" class="form-control" step="0.01" min="0">
+                    </div>
+                    <div class="form-group col-md-2">
+                        <label>Stock actual</label>
+                        <input type="text" id="stockActual" class="form-control" readonly>
+                    </div>
+                    <div class="form-group col-md-2">
+                        <label>Cantidad</label>
+                        <input type="number" id="cantidad" class="form-control" min="1" value="1">
+                    </div>
+                    <div class="form-group col-md-1">
+                        <button type="button" id="btnAgregar" class="btn btn-success btn-block">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <small class="form-text text-muted mb-3">
+                    El precio de compra se sugiere desde el producto, pero puede ajustarlo.
+                </small>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-center">Cantidad</th>
+                                <th class="text-right">Precio compra</th>
+                                <th class="text-right">Subtotal</th>
+                                <th class="text-center">Accion</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoLineas">
+                            <tr id="filaSinLineas">
+                                <td colspan="5" class="text-center text-muted">
+                                    Aun no se han agregado productos.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="row justify-content-end">
+                    <div class="col-md-4">
+                        <table class="table table-sm mb-0">
+                            <tr class="font-weight-bold">
+                                <th>Subtotal a agregar</th>
+                                <td class="text-right" id="totalSubtotal">0.00</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <button type="button" id="btnConfirmar" class="btn btn-primary">
+                <i class="fas fa-check"></i> Agregar a la factura
+            </button>
+            <a th:href="@{/facturacompra}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </div>
+
+    <th:block layout:fragment="scripts">
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            var PRODUCTOS = /*[[${productos}]]*/ [];
+            var URL_REGISTRAR = /*[[@{/detallefacturacompra/registrar}]]*/ '/detallefacturacompra/registrar';
+            var URL_DETALLES_BASE = /*[[@{/facturacompra/detalles/}]]*/ '/facturacompra/detalles/';
+            /*]]>*/
+        </script>
+        <script src="/js/registrar-detalle-compra.js"></script>
+    </th:block>
+</body>
+
+</html>

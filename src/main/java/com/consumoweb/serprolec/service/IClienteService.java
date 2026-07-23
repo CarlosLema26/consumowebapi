@@ -11,6 +11,8 @@ public interface IClienteService {
 
 	ClienteResponseDto buscarClientePorId(Long id);
 
+	List<ClienteResponseDto> buscarClientePorNombres(String nombres);
+
 	ClienteResponseDto guardarCliente(ClienteRequestDto cliente);
 
 	ClienteResponseDto actualizarCliente(Long id, ClienteRequestDto cliente);

@@ -22,8 +22,9 @@
         <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
 
             <a class="sidebar-brand d-flex align-items-center justify-content-center" th:href="@{/}">
-                <div class="sidebar-brand-icon rotate-n-15">
-                    <i class="fas fa-boxes-stacked"></i>
+                <div class="sidebar-brand-icon">
+                    <img th:src="@{/img/logo.jpeg}" alt="Serprolec"
+                        style="height: 32px; border-radius: 4px;">
                 </div>
                 <div class="sidebar-brand-text mx-3">Serprolec</div>
             </a>
@@ -48,53 +49,49 @@
                     <span>Productos</span></a>
             </li>
 
-            <li class="nav-item">
+            <li class="nav-item" th:if="${session.rol == 'ADMINISTRADOR'}">
                 <a class="nav-link" th:href="@{/categoria}">
                     <i class="fas fa-fw fa-tags"></i>
                     <span>Categorias</span></a>
             </li>
 
-            <hr class="sidebar-divider">
+            <th:block th:if="${session.rol == 'ADMINISTRADOR'}">
+                <hr class="sidebar-divider">
 
-            <div class="sidebar-heading">
-                Administracion
-            </div>
+                <div class="sidebar-heading">
+                    Administracion
+                </div>
 
-            <li class="nav-item">
-                <a class="nav-link" th:href="@{/usuario}">
-                    <i class="fas fa-fw fa-user"></i>
-                    <span>Usuarios</span></a>
-            </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/usuario}">
+                        <i class="fas fa-fw fa-user"></i>
+                        <span>Usuarios</span></a>
+                </li>
 
-            <li class="nav-item">
-                <a class="nav-link" th:href="@{/rol}">
-                    <i class="fas fa-fw fa-user-shield"></i>
-                    <span>Roles</span></a>
-            </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/rol}">
+                        <i class="fas fa-fw fa-user-shield"></i>
+                        <span>Roles</span></a>
+                </li>
 
-            <hr class="sidebar-divider">
+                <hr class="sidebar-divider">
 
-            <div class="sidebar-heading">
-                Compras
-            </div>
+                <div class="sidebar-heading">
+                    Compras
+                </div>
 
-            <li class="nav-item">
-                <a class="nav-link" th:href="@{/proveedor}">
-                    <i class="fas fa-fw fa-truck"></i>
-                    <span>Proveedores</span></a>
-            </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/proveedor}">
+                        <i class="fas fa-fw fa-truck"></i>
+                        <span>Proveedores</span></a>
+                </li>
 
-            <li class="nav-item">
-                <a class="nav-link" th:href="@{/facturacompra}">
-                    <i class="fas fa-fw fa-file-invoice-dollar"></i>
-                    <span>Facturas Compra</span></a>
-            </li>
-
-            <li class="nav-item">
-                <a class="nav-link" th:href="@{/detallefacturacompra}">
-                    <i class="fas fa-fw fa-list"></i>
-                    <span>Detalle Fact. Compra</span></a>
-            </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/facturacompra}">
+                        <i class="fas fa-fw fa-file-invoice-dollar"></i>
+                        <span>Facturas Compra</span></a>
+                </li>
+            </th:block>
 
             <hr class="sidebar-divider">
 
@@ -112,12 +109,6 @@
                 <a class="nav-link" th:href="@{/facturaventa}">
                     <i class="fas fa-fw fa-file-invoice"></i>
                     <span>Facturas Venta</span></a>
-            </li>
-
-            <li class="nav-item">
-                <a class="nav-link" th:href="@{/detallefacturaventa}">
-                    <i class="fas fa-fw fa-list"></i>
-                    <span>Detalle Fact. Venta</span></a>
             </li>
 
             <hr class="sidebar-divider">
@@ -153,7 +144,17 @@
                     </form>
                     <ul class="navbar-nav ml-auto">
                         <li class="nav-item">
-                            <span class="nav-link text-gray-600">Sistema de Inventario</span>
+                            <span class="nav-link text-gray-600">
+                                <span th:text="${session.nombreCompleto}"></span>
+                                <span class="badge badge-primary" th:text="${session.rol}"></span>
+                            </span>
+                        </li>
+                        <div class="topbar-divider d-none d-sm-block"></div>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/logout}" title="Cerrar sesion">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span class="d-none d-sm-inline">Cerrar sesion</span>
+                            </a>
                         </li>
                     </ul>
                 </nav>

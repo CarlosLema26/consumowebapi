@@ -14,6 +14,9 @@
 
         <div class="card shadow mb-4">
             <div class="card-body">
+                <div th:if="${error != null}" class="alert alert-danger" role="alert">
+                    <i class="fas fa-triangle-exclamation"></i> <span th:text="${error}"></span>
+                </div>
                 <form th:action="@{/cliente/guardar}" th:object="${cliente}" method="post">
                     <input type="hidden" name="idCliente" th:value="${idCliente}">
 

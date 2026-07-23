@@ -9,64 +9,67 @@
 
 <body>
     <div layout:fragment="contenido">
-        <h1 class="h3 mb-4 text-gray-800"
-            th:text="${idMovimientoInventario == null} ? 'Nuevo movimiento' : 'Editar movimiento'"></h1>
+        <h1 class="h3 mb-4 text-gray-800">Nuevo movimiento de inventario</h1>
+
+        <div th:if="${error != null}" class="alert alert-danger">
+            <i class="fas fa-circle-exclamation"></i> <span th:text="${error}"></span>
+        </div>
 
         <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Ajuste manual de inventario</h6>
+            </div>
             <div class="card-body">
                 <form th:action="@{/movimientoinventario/guardar}" th:object="${movimiento}" method="post">
-                    <input type="hidden" name="idMovimientoInventario" th:value="${idMovimientoInventario}">
 
                     <div class="form-row">
                         <div class="form-group col-md-6">
-                            <label>Producto</label>
-                            <select class="form-control" th:field="*{fkProductoEntity.idProducto}">
+                            <label>Producto <span class="text-danger">*</span></label>
+                            <select class="form-control" th:field="*{fkProductoEntity.idProducto}" required>
                                 <option value="">-- Seleccione --</option>
                                 <option th:each="producto : ${productos}" th:value="${producto.idProducto}"
-                                    th:text="${producto.nombreProducto}"></option>
+                                    th:text="${producto.codigoProducto} + ' - ' + ${producto.nombreProducto}
+                                        + ' (stock: ' + ${producto.stockActual} + ')'"></option>
                             </select>
                         </div>
                         <div class="form-group col-md-6">
-                            <label>Usuario</label>
-                            <select class="form-control" th:field="*{fkUsuarioEntity.idUsuario}">
-                                <option value="">-- Seleccione --</option>
-                                <option th:each="usuario : ${usuarios}" th:value="${usuario.idUsuario}"
-                                    th:text="${usuario.nombreUsuario}"></option>
-                            </select>
+                            <label>Registrado por</label>
+                            <input type="text" class="form-control" th:value="${session.nombreCompleto}" readonly>
                         </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Tipo de movimiento</label>
-                        <select class="form-control" th:field="*{tipoMovimiento}">
-                            <option value="ENTRADA">ENTRADA</option>
-                            <option value="SALIDA">SALIDA</option>
-                        </select>
                     </div>
 
                     <div class="form-row">
-                        <div class="form-group col-md-4">
-                            <label>Cantidad</label>
-                            <input type="number" class="form-control" th:field="*{cantidad}">
+                        <div class="form-group col-md-6">
+                            <label>Tipo de movimiento <span class="text-danger">*</span></label>
+                            <select class="form-control" th:field="*{tipoMovimiento}" required>
+                                <option value="ENTRADA">ENTRADA (suma stock)</option>
+                                <option value="SALIDA">SALIDA (resta stock)</option>
+                                <option value="AJUSTE_POSITIVO">AJUSTE POSITIVO (suma stock)</option>
+                                <option value="AJUSTE_NEGATIVO">AJUSTE NEGATIVO (resta stock)</option>
+                            </select>
                         </div>
-                        <div class="form-group col-md-4">
-                            <label>Stock anterior</label>
-                            <input type="number" class="form-control" th:field="*{stockAnterior}">
-                        </div>
-                        <div class="form-group col-md-4">
-                            <label>Stock nuevo</label>
-                            <input type="number" class="form-control" th:field="*{stockNuevo}">
+                        <div class="form-group col-md-6">
+                            <label>Cantidad <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" th:field="*{cantidad}" min="1" required>
                         </div>
                     </div>
 
                     <div class="form-group">
                         <label>Referencia</label>
-                        <input type="text" class="form-control" th:field="*{referencia}">
+                        <input type="text" class="form-control" th:field="*{referencia}"
+                            placeholder="Ej. conteo fisico, devolucion, merma">
                     </div>
 
                     <div class="form-group">
-                        <label>Observacion</label>
-                        <textarea class="form-control" th:field="*{observacion}"></textarea>
+                        <label>Observacion / motivo</label>
+                        <textarea class="form-control" th:field="*{observacion}" rows="2"
+                            placeholder="Explique el motivo del ajuste"></textarea>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-circle-info"></i>
+                        El stock anterior y el stock nuevo se calculan automaticamente a partir del
+                        stock actual del producto.
                     </div>
 
                     <button type="submit" class="btn btn-primary">Guardar</button>

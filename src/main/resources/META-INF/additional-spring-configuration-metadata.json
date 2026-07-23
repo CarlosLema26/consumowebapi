@@ -1,0 +1,20 @@
+{
+  "properties": [
+    {
+      "name": "api.inventario.host",
+      "type": "java.lang.String",
+      "description": "Host base del servicio de inventario. Se usa para autenticacion en AuthServiceImpl."
+    },
+    {
+      "name": "api.inventario.base-url",
+      "type": "java.lang.String",
+      "description": "URL base de la API Serprolec expuesta por inventario. La consume el WebClient."
+    },
+    {
+      "name": "app.iva.porcentaje",
+      "type": "java.math.BigDecimal",
+      "description": "Porcentaje de IVA aplicado a facturas de compra y venta, como fraccion decimal (0.15 = 15%).",
+      "defaultValue": 0.15
+    }
+  ]
+}

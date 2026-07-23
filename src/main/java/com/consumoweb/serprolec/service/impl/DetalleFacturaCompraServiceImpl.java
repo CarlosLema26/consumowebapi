@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import com.consumoweb.serprolec.model.dto.request.DetalleFacturaCompraRequestDto;
 import com.consumoweb.serprolec.model.dto.response.DetalleFacturaCompraResponseDto;
@@ -22,6 +23,17 @@ public class DetalleFacturaCompraServiceImpl implements IDetalleFacturaCompraSer
 	public List<DetalleFacturaCompraResponseDto> listarDetalleFacturaCompra() {
 		return webClient.get().uri("/DetalleFacturaCompra").retrieve()
 				.bodyToFlux(DetalleFacturaCompraResponseDto.class).collectList().block();
+	}
+
+	@Override
+	public List<DetalleFacturaCompraResponseDto> listarPorFactura(Long idFacturaCompra) {
+		try {
+			return webClient.get().uri("/DetalleFacturaCompra/factura/{id}", idFacturaCompra).retrieve()
+					.bodyToFlux(DetalleFacturaCompraResponseDto.class).collectList().block();
+		} catch (WebClientResponseException.NotFound ex) {
+			// La API aun no expone la consulta por factura.
+			return List.of();
+		}
 	}
 
 	@Override

@@ -47,4 +47,10 @@ public class FacturaVentaServiceImpl implements IFacturaVentaService {
 		webClient.delete().uri("/FacturaVenta/{id}", id).retrieve().toBodilessEntity().block();
 	}
 
+	@Override
+	public FacturaVentaResponseDto anularFacturaVenta(Long id) {
+		return webClient.patch().uri("/FacturaVenta/{id}/anular", id).retrieve()
+				.bodyToMono(FacturaVentaResponseDto.class).block();
+	}
+
 }

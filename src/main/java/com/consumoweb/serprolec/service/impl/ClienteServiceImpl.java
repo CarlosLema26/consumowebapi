@@ -31,6 +31,12 @@ public class ClienteServiceImpl implements IClienteService {
 	}
 
 	@Override
+	public List<ClienteResponseDto> buscarClientePorNombres(String nombres) {
+		return webClient.get().uri("/Cliente/buscar/{nombres}", nombres).retrieve()
+				.bodyToFlux(ClienteResponseDto.class).collectList().block();
+	}
+
+	@Override
 	public ClienteResponseDto guardarCliente(ClienteRequestDto cliente) {
 		return webClient.post().uri("/Cliente").bodyValue(cliente).retrieve()
 				.bodyToMono(ClienteResponseDto.class).block();

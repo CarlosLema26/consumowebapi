@@ -54,6 +54,12 @@ public class ProductoServiceImpl implements IProductoService {
 	}
 
 	@Override
+	public List<ProductoResponseDto> buscarProductoPorNombre(String nombreProducto) {
+		return webClient.get().uri("/Producto/buscar/{nombreProducto}", nombreProducto).retrieve()
+				.bodyToFlux(ProductoResponseDto.class).collectList().block();
+	}
+
+	@Override
 	public List<ProductoResponseDto> listarProductoStockMinimo() {
 		return webClient.get().uri("/Producto/stock-minimo").retrieve()
 				.bodyToFlux(ProductoResponseDto.class).collectList().block();

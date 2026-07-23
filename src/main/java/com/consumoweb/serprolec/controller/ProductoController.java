@@ -26,13 +26,17 @@ public class ProductoController {
 	private ICategoriaService servicioCategoria;
 
 	@GetMapping
-	public String leerPagina(@RequestParam(required = false) Long idCategoria, Model model) {
-		if (idCategoria == null) {
+	public String leerPagina(@RequestParam(required = false) Long idCategoria,
+			@RequestParam(required = false) String nombre, Model model) {
+		if (nombre != null && !nombre.isBlank()) {
+			model.addAttribute("productos", servicioProducto.buscarProductoPorNombre(nombre.trim()));
+		} else if (idCategoria == null) {
 			model.addAttribute("productos", servicioProducto.listarProducto());
 		} else {
 			model.addAttribute("productos", servicioProducto.buscarProductoPorCategoria(idCategoria));
 		}
 		model.addAttribute("idCategoria", idCategoria);
+		model.addAttribute("nombre", nombre);
 		model.addAttribute("categorias", servicioCategoria.listarCategoria());
 		return "producto/listarproducto";
 	}
