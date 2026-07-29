@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.consumoweb.serprolec.model.dto.request.AgregarDetalleVentaDto;
 import com.consumoweb.serprolec.model.dto.request.DetalleFacturaVentaRequestDto;
@@ -49,11 +50,17 @@ public class DetalleFacturaVentaController {
 	}
 
 	@GetMapping("/nuevo")
-	public String nuevo(@RequestParam(required = false) Long idFactura, Model model) {
+	public String nuevo(@RequestParam(required = false) Long idFactura, Model model,
+			RedirectAttributes atributos) {
 		model.addAttribute("productos", servicioProducto.listarProducto());
 		if (idFactura != null) {
 			// Se llego desde una factura concreta: se muestra como encabezado fijo.
-			model.addAttribute("facturaSeleccionada", servicioFacturaVenta.buscarFacturaVentaPorId(idFactura));
+			FacturaVentaResponseDto factura = servicioFacturaVenta.buscarFacturaVentaPorId(idFactura);
+			if ("ANULADA".equals(factura.getEstado())) {
+				atributos.addFlashAttribute("error", "No se pueden agregar productos a una factura anulada.");
+				return "redirect:/facturaventa/detalles/" + idFactura;
+			}
+			model.addAttribute("facturaSeleccionada", factura);
 		} else {
 			// Acceso directo: se ofrece el selector de facturas.
 			model.addAttribute("facturasVenta", servicioFacturaVenta.listarFacturaVenta());

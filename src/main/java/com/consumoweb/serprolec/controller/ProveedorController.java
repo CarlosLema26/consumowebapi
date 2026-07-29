@@ -9,9 +9,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import com.consumoweb.serprolec.model.dto.request.ProveedorRequestDto;
 import com.consumoweb.serprolec.service.IProveedorService;
+import com.consumoweb.serprolec.util.ManejadorErrores;
 
 @Controller
 @RequestMapping("/proveedor")
@@ -49,13 +51,22 @@ public class ProveedorController {
 	}
 
 	@PostMapping("/guardar")
-	public String guardar(@RequestParam(required = false) Long idProveedor, @ModelAttribute ProveedorRequestDto proveedor) {
-		if (idProveedor == null) {
-			servicioProveedor.guardarProveedor(proveedor);
-		} else {
-			servicioProveedor.actualizarProveedor(idProveedor, proveedor);
+	public String guardar(@RequestParam(required = false) Long idProveedor, @ModelAttribute ProveedorRequestDto proveedor,
+			Model model) {
+		try {
+			if (idProveedor == null) {
+				servicioProveedor.guardarProveedor(proveedor);
+			} else {
+				servicioProveedor.actualizarProveedor(idProveedor, proveedor);
+			}
+			return "redirect:/proveedor";
+		} catch (WebClientResponseException ex) {
+			// RUC duplicado, codigo de provincia/establecimiento invalido, etc.
+			model.addAttribute("error", ManejadorErrores.extraerMensaje(ex));
+			model.addAttribute("idProveedor", idProveedor);
+			model.addAttribute("proveedor", proveedor);
+			return "proveedor/formulario";
 		}
-		return "redirect:/proveedor";
 	}
 
 	@GetMapping("/eliminar/{id}")

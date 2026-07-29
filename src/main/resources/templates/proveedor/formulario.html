@@ -14,6 +14,9 @@
 
         <div class="card shadow mb-4">
             <div class="card-body">
+                <div th:if="${error != null}" class="alert alert-danger" role="alert">
+                    <i class="fas fa-triangle-exclamation"></i> <span th:text="${error}"></span>
+                </div>
                 <form th:action="@{/proveedor/guardar}" th:object="${proveedor}" method="post">
                     <input type="hidden" name="idProveedor" th:value="${idProveedor}">
 
@@ -23,8 +26,11 @@
                             <input type="text" class="form-control" th:field="*{nombreProveedor}" required>
                         </div>
                         <div class="form-group col-md-4">
-                            <label>RUC</label>
-                            <input type="text" class="form-control" th:field="*{ruc}">
+                            <label>RUC <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{ruc}" required
+                                inputmode="numeric" maxlength="13" data-validar-documento="ruc"
+                                placeholder="13 digitos">
+                            <small class="form-text text-muted" data-contador>0/13 digitos</small>
                         </div>
                     </div>
 
@@ -58,6 +64,10 @@
             </div>
         </div>
     </div>
+
+    <th:block layout:fragment="scripts">
+        <script src="/js/validar-documento.js"></script>
+    </th:block>
 </body>
 
 </html>

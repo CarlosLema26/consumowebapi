@@ -33,8 +33,11 @@
 
                     <div class="form-row">
                         <div class="form-group col-md-4">
-                            <label>Cedula/RUC</label>
-                            <input type="text" class="form-control" th:field="*{cedulaRuc}">
+                            <label>Cedula/RUC <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{cedulaRuc}" required
+                                inputmode="numeric" maxlength="13" data-validar-documento="cedula-ruc"
+                                placeholder="10 (cedula) o 13 (RUC)">
+                            <small class="form-text text-muted" data-contador>Ingrese 10 o 13 digitos</small>
                         </div>
                         <div class="form-group col-md-4">
                             <label>Telefono</label>
@@ -65,6 +68,10 @@
             </div>
         </div>
     </div>
+
+    <th:block layout:fragment="scripts">
+        <script src="/js/validar-documento.js"></script>
+    </th:block>
 </body>
 
 </html>

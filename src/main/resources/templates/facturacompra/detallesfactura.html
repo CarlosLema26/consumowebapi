@@ -11,6 +11,10 @@
     <div layout:fragment="contenido">
         <h1 class="h3 mb-4 text-gray-800">Detalle de la factura de compra</h1>
 
+        <div th:if="${error != null}" class="alert alert-danger">
+            <i class="fas fa-circle-exclamation"></i> <span th:text="${error}"></span>
+        </div>
+
         <!-- Cabecera -->
         <div class="card shadow mb-4">
             <div class="card-header py-3 d-flex justify-content-between align-items-center">
@@ -18,10 +22,12 @@
                     Factura <span th:text="${factura.numeroFactura}"></span>
                 </h6>
                 <div>
-                    <a th:href="@{/detallefacturacompra/nuevo(idFactura=${factura.idFacturaCompra})}"
+                    <a th:if="${factura.estado != 'ANULADA'}"
+                        th:href="@{/detallefacturacompra/nuevo(idFactura=${factura.idFacturaCompra})}"
                         class="btn btn-success btn-sm">
                         <i class="fas fa-plus"></i> Anadir productos
                     </a>
+                    <span th:if="${factura.estado == 'ANULADA'}" class="badge badge-danger">Factura anulada</span>
                     <a th:href="@{/facturacompra}" class="btn btn-secondary btn-sm">
                         <i class="fas fa-arrow-left"></i> Volver a facturas
                     </a>

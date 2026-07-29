@@ -124,13 +124,22 @@ public class FacturaCompraController {
 
 	@PostMapping("/guardar")
 	public String guardar(@RequestParam(required = false) Long idFacturaCompra,
-			@ModelAttribute FacturaCompraRequestDto facturaCompra) {
-		if (idFacturaCompra == null) {
-			servicioFacturaCompra.guardarFacturaCompra(facturaCompra);
-		} else {
-			servicioFacturaCompra.actualizarFacturaCompra(idFacturaCompra, facturaCompra);
+			@ModelAttribute FacturaCompraRequestDto facturaCompra, Model model) {
+		try {
+			if (idFacturaCompra == null) {
+				servicioFacturaCompra.guardarFacturaCompra(facturaCompra);
+			} else {
+				servicioFacturaCompra.actualizarFacturaCompra(idFacturaCompra, facturaCompra);
+			}
+			return "redirect:/facturacompra";
+		} catch (WebClientResponseException ex) {
+			// Por ejemplo: el numero de factura ya existe.
+			model.addAttribute("error", ManejadorErrores.extraerMensaje(ex));
+			model.addAttribute("idFacturaCompra", idFacturaCompra);
+			model.addAttribute("facturaCompra", facturaCompra);
+			cargarListas(model);
+			return "facturacompra/formulario";
 		}
-		return "redirect:/facturacompra";
 	}
 
 	@GetMapping("/eliminar/{id}")
